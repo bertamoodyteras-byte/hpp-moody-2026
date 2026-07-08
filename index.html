@@ -108,6 +108,8 @@ body{
 .btn:disabled{ opacity:.4; cursor:not-allowed; }
 
 table{ width:100%; border-collapse:collapse; margin-top:4px; }
+.table-scroll{ overflow-x:auto; -webkit-overflow-scrolling:touch; margin: 0 -4px; }
+.table-scroll table{ min-width:520px; }
 th{
   text-align:left; font-size:11px; text-transform:uppercase; letter-spacing:0.04em;
   color: var(--text-faint); font-weight:600; padding: 8px 10px; border-bottom:1px solid var(--border);
@@ -203,6 +205,27 @@ td.num, th.num{ text-align:right; font-family:'IBM Plex Mono', monospace; }
 
 .empty-state{ text-align:center; padding: 40px 20px; color: var(--text-muted); }
 .empty-state .e-title{ font-family:'Fraunces', serif; font-size:16px; color: var(--text); margin-bottom:6px;}
+
+@media (max-width: 640px){
+  html{ overflow-x:hidden; }
+  .wrap{ padding: 20px 14px 60px; max-width:100%; }
+  .header{ gap:12px; padding-bottom:18px; margin-bottom:20px; }
+  .brand-logo{ width:52px; }
+  .brand-eyebrow{ font-size:9.5px; letter-spacing:0.1em; margin-bottom:6px; }
+  .brand-title{ font-size:22px; }
+  .brand-sub{ font-size:12.5px; margin-top:8px; }
+  .tabs{ gap:8px; margin-top:14px; }
+  .tab-btn{ padding:10px 14px; font-size:12.5px; box-shadow: 2px 2px 0 var(--accent); }
+  .panel{ padding:16px 14px; border-radius:14px; box-shadow: 3px 3px 0 var(--accent); margin-bottom:16px; }
+  .panel h2{ font-size:13.5px; }
+  .panel .hint{ font-size:12px; margin-bottom:12px; }
+  .field-grid{ grid-template-columns: 1fr 1fr; gap:10px; }
+  .stat-grid{ grid-template-columns: 1fr 1fr; gap:8px; }
+  .menu-grid{ grid-template-columns: repeat(auto-fill, minmax(150px,1fr)); gap:10px; }
+  .comp-row{ grid-template-columns: 1fr 1fr; row-gap:6px; }
+  .comp-cost{ text-align:left; min-width:0; grid-column: 1 / -1; }
+  .nota{ padding:18px 14px; }
+}
 </style>
 </head>
 <body>
@@ -258,6 +281,7 @@ td.num, th.num{ text-align:right; font-family:'IBM Plex Mono', monospace; }
     <div class="panel">
       <h2>Daftar Bahan Baku</h2>
       <p class="hint">Bahan ini bisa dipakai sebagai komposisi resep menu, termasuk kemasan (cup, lid, sedotan).</p>
+      <div class="table-scroll">
       <table>
         <thead>
           <tr>
@@ -270,6 +294,7 @@ td.num, th.num{ text-align:right; font-family:'IBM Plex Mono', monospace; }
         </thead>
         <tbody id="bahan-tbody"></tbody>
       </table>
+      </div>
     </div>
   </div>
 
