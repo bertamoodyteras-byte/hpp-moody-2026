@@ -161,7 +161,7 @@
   .empty p{max-width:380px;margin:0 auto 20px;font-weight:700}
 
   /* ---------- Table ---------- */
-  .table-wrap{background:var(--surface);border:2px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
+  .table-wrap{background:var(--surface);border:2px solid var(--line);border-radius:var(--radius);overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;box-shadow:var(--shadow)}
   table{width:100%;border-collapse:collapse}
   th{font-family:'Poppins';font-weight:800;font-size:11px;color:var(--green-2);text-align:left;padding:13px 16px;background:var(--green-soft);letter-spacing:.07em;text-transform:uppercase}
   th.r,td.r{text-align:right}
@@ -243,6 +243,13 @@
   .preview .pv-main{border-top:2px solid rgba(255,255,255,.18);margin-top:8px;padding-top:12px}
   .preview .pv-main .pl{color:#EAF3E6;font-family:var(--pix);font-size:10px}
   .preview .pv-main .pv{font-family:var(--pix);font-size:16px;color:#fff}
+  .pv-health{display:flex;justify-content:space-between;align-items:center;padding:11px 0 2px;margin-top:8px;border-top:2px solid rgba(255,255,255,.15)}
+  .pv-health .pl{color:#EAF3E6;font-family:var(--pix);font-size:9px}
+  .health-badge{font-size:12.5px;font-weight:800;padding:6px 13px;border-radius:20px}
+  .health-badge.good{background:#DFF3E4;color:#1E6B45}
+  .health-badge.mid{background:#F6EFCF;color:#8A7A2E}
+  .health-badge.warn{background:#F6DED4;color:#B0553A}
+  .health-badge.flat{background:rgba(255,255,255,.16);color:#EAF3E6}
 
   .comp-picker{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
   .chip{padding:8px 14px;border-radius:20px;border:2px solid var(--line);background:var(--surface);font-size:13px;font-weight:800;transition:all .12s;color:var(--ink)}
@@ -268,15 +275,51 @@
     .sidebar{position:fixed;left:0;top:0;z-index:60;transform:translateX(-100%);transition:transform .25s}
     .sidebar.open{transform:none}
     .backdrop.show{display:block;position:fixed;inset:0;background:rgba(23,37,29,.42);z-index:55}
-    .mobile-bar{display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--panel);color:var(--green);position:sticky;top:0;z-index:40;border-bottom:2px solid var(--green-line)}
-    .mobile-bar .burger{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:var(--green);color:#fff;box-shadow:0 3px 0 var(--green-2)}
-    .mobile-bar .mobile-logo{width:40px;height:35px;background:var(--logo) center/contain no-repeat}
-    .mobile-bar .m-name{font-weight:800;font-size:14.5px;color:var(--green)}
-    .topbar{padding:14px 16px}
-    .search input{width:140px}
-    .content{padding:18px 16px 50px}
-    .topbar h1{font-size:15px}
-    .topbar .eyebrow{font-size:7px}
+    .mobile-bar{display:flex;align-items:center;gap:12px;padding:12px 15px;background:var(--panel);color:var(--green);position:sticky;top:0;z-index:40;border-bottom:2px solid var(--green-line)}
+    .mobile-bar .burger{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:var(--green);color:#fff;box-shadow:0 3px 0 var(--green-2);flex-shrink:0}
+    .mobile-bar .mobile-logo{width:38px;height:33px;background:var(--logo) center/contain no-repeat;flex-shrink:0}
+    .mobile-bar .m-name{font-weight:800;font-size:14px;color:var(--green)}
+    .content{padding:16px 14px 60px}
+
+    /* topbar: judul di baris sendiri, kontrol di bawahnya */
+    .topbar{padding:12px 14px;flex-wrap:wrap;gap:10px 12px;align-items:center}
+    .topbar>div:first-child{width:100%}
+    .topbar .eyebrow{font-size:8px;margin-bottom:4px}
+    .topbar h1{font-size:14px;line-height:1.35}
+    .topbar .spacer{display:none}
+    .search{flex:1;min-width:0}
+    .search input{width:100%}
+    #primaryAdd{margin-left:auto}
+
+    /* stat cards */
+    .stat-row{gap:12px;margin-bottom:22px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+    .stat{padding:15px}
+    .stat .v{font-size:21px}
+    .stat .k{font-size:8px}
+
+    /* tabel: geser horizontal + lebih ringkas */
+    .table-wrap{border-radius:12px}
+    th{padding:11px 12px;font-size:9px}
+    td{padding:11px 12px;font-size:13px}
+
+    /* judul seksi */
+    .section-title{margin:26px 0 13px}
+    .section-title h2{font-size:11px}
+
+    /* kartu produk 1 kolom */
+    .grid{grid-template-columns:1fr;gap:12px}
+
+    /* modal lebih pas */
+    .overlay{padding:14px 10px}
+    .modal{max-height:92vh;border-radius:16px}
+    .modal-head{padding:16px 18px}
+    .modal-head h2{font-size:12px}
+    .modal-body{padding:18px 16px}
+    .modal-foot{padding:14px 16px}
+    .row-2{grid-template-columns:1fr}
+    .ing{padding:14px}
+    .ing .ing-grid{gap:10px}
+    .info-banner{font-size:12.5px}
   }
   @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -317,43 +360,22 @@
 
 <div class="overlay" id="overlay"></div>
 
-<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
 <script>
 /* ============================================================
    Moody HPP Manager — vanilla JS single-file app
    ============================================================ */
 
 /* ============================================================
-   🔧 SINKRONISASI REAL-TIME (opsional tapi disarankan)
-   Isi FIREBASE_CONFIG di bawah agar SEMUA orang yang membuka link ini
-   melihat data yang sama & update-nya langsung (real-time).
-   Kalau dibiarkan kosong, data hanya tersimpan di browser masing-masing.
+   SINKRON DATA (Netlify)
+   Saat di-deploy ke Netlify beserta fungsi /api/data (Netlify Blobs),
+   data otomatis tersimpan di server Netlify dan SAMA untuk semua orang
+   yang membuka link — tanpa setup akun apa pun.
+   Kalau dibuka sebagai file biasa (tanpa server), data tersimpan lokal.
    ============================================================ */
-const FIREBASE_CONFIG = {
-  apiKey: "",
-  authDomain: "",
-  projectId: "",
-  storageBucket: "",
-  messagingSenderId: "",
-  appId: ""
-};
-const CLOUD_DOC_ID = "shared";   // 1 ruang kerja bersama untuk semua orang
-let db=null, cloudOn=false, cloudDoc=null;
-function initCloud(){
-  try{
-    if(FIREBASE_CONFIG.apiKey && window.firebase){
-      firebase.initializeApp(FIREBASE_CONFIG);
-      db=firebase.firestore();
-      cloudDoc=db.collection('hpp').doc(CLOUD_DOC_ID);
-      cloudOn=true;
-    }
-  }catch(e){ console.warn('Cloud init gagal:', e); cloudOn=false; }
-  return cloudOn;
-}
+const SYNC_API = '/api/data';
 function setStoreStatus(){
   const el=document.getElementById('storeStatus'); if(!el) return;
-  el.textContent = storeMode==='cloud' ? '☁️ Real-time via server (Firebase)' : '💾 Tersimpan otomatis (perangkat ini)';
+  el.textContent = storeMode==='netlify' ? '🌐 Tersimpan di server Netlify & sinkron ke semua yang buka link ini' : '💾 Tersimpan di perangkat ini';
 }
 const CATS = {
   minuman: { label:'HPP Minuman', emoji:'☕', subs:{
@@ -367,30 +389,35 @@ const UNIT_LABEL={g:'gram (g)', ml:'mililiter (ml)', pcs:'pcs'};
 
 let state = { products:[], materials:[], route:{view:'overview'}, search:'', expanded:{minuman:false,makanan:false}, _matSel:null, _ddOpen:null };
 
-/* ---------- storage (cloud realtime / device) ---------- */
+/* ---------- storage (Netlify server / device) ---------- */
 const KEY='hpp:moody:v2';
-let mem=null, storeMode='local', lastPayload=null;
+let mem=null, storeMode='local', lastPayload=null, bootData=null;
 const hasWS = (typeof window!=='undefined' && !!window.storage);
 function parsePayload(p){ try{ return JSON.parse(p); }catch(e){ return null; } }
 function makePayload(){ return JSON.stringify({products:state.products,materials:state.materials,updatedAt:Date.now()}); }
-function detectStore(){ storeMode = cloudOn ? 'cloud' : (hasWS ? 'ws' : 'local'); }
+async function apiGet(){ const res=await fetch(SYNC_API,{cache:'no-store'}); if(!res.ok) throw new Error('http '+res.status); return await res.text(); }
+async function apiPost(payload){ const res=await fetch(SYNC_API,{method:'POST',headers:{'content-type':'application/json'},body:payload}); if(!res.ok) throw new Error('http '+res.status); }
+async function detectStore(){
+  try{ const t=await apiGet(); storeMode='netlify'; bootData = t? parsePayload(t): null; lastPayload = t||null; return; }catch(e){}
+  storeMode = hasWS ? 'ws' : 'local';
+}
 async function loadData(){
-  if(storeMode==='cloud'){ try{ const snap=await cloudDoc.get(); if(snap.exists && snap.data().payload){ lastPayload=snap.data().payload; return parsePayload(snap.data().payload); } }catch(e){ console.info('cloud load: kosong/gagal, lanjut'); } return null; }
+  if(storeMode==='netlify'){ return bootData; }
   if(storeMode==='ws'){ try{ const r=await window.storage.get(KEY); if(r&&r.value){ lastPayload=r.value; return parsePayload(r.value); } return null; }catch(e){ storeMode='local'; } }
   try{ const ls=localStorage.getItem(KEY); if(ls) return parsePayload(ls); }catch(e){ storeMode='mem'; }
   return null;
 }
 async function saveData(){
   const payload=makePayload();
-  if(storeMode==='cloud'){ try{ await cloudDoc.set({payload:payload, updatedAt:Date.now()}); lastPayload=payload; }catch(e){ console.info('cloud save gagal'); } return; }
+  if(storeMode==='netlify'){ try{ await apiPost(payload); lastPayload=payload; return; }catch(e){ /* server gagal: simpan lokal sbg cadangan */ } }
   if(storeMode==='ws'){ try{ await window.storage.set(KEY,payload); lastPayload=payload; return; }catch(e){ storeMode='local'; } }
   try{ localStorage.setItem(KEY,payload); return; }catch(e){ storeMode='mem'; }
   mem=payload;
 }
 function applyRemote(d){ if(!d) return; state.products=d.products||[]; state.materials=d.materials||[]; if(document.getElementById('overlay').classList.contains('show')) renderNav(); else render(); }
-function subscribeCloud(){
-  if(storeMode!=='cloud') return;
-  cloudDoc.onSnapshot(snap=>{ if(!snap.exists || !snap.data().payload) return; if(snap.data().payload===lastPayload) return; lastPayload=snap.data().payload; applyRemote(parsePayload(snap.data().payload)); }, err=>console.info('snapshot skip'));
+function subscribeSync(){
+  if(storeMode!=='netlify') return;
+  setInterval(async()=>{ try{ const t=await apiGet(); if(t && t!==lastPayload){ lastPayload=t; applyRemote(parsePayload(t)); } }catch(e){} }, 4000);
 }
 
 /* ---------- helpers ---------- */
@@ -407,8 +434,8 @@ function productHPP(p){
   return (p.ingredients||[]).reduce((s,i)=>s+ingCost(i),0);
 }
 const sell = p => parseFloat(p.sellingPrice)||0;
-const opPct = p => parseFloat(p.operationalPct)||0;
-const opRp = p => sell(p)*opPct(p)/100;
+const opRp = p => parseFloat(p.operationalRp)||0;
+function marginHealth(mP,s){ if(s<=0) return {t:'—',cls:'flat',emo:''}; if(mP<0) return {t:'Rugi',cls:'warn',emo:'🔴'}; if(mP<15) return {t:'Kurang sehat',cls:'warn',emo:'🔴'}; if(mP<30) return {t:'Cukup sehat',cls:'mid',emo:'🟡'}; return {t:'Sehat',cls:'good',emo:'🟢'}; }
 const marginRp = p => sell(p)-productHPP(p)-opRp(p);
 const marginPct = p => { const s=sell(p); return s>0 ? (marginRp(p)/s)*100 : 0; };
 const foodCostPct = p => { const s=sell(p); return s>0 ? (productHPP(p)/s)*100 : 0; };
@@ -664,11 +691,11 @@ let draft=null;
 function openEditor(id,forceCat){
   const r=state.route;
   if(id){ draft=JSON.parse(JSON.stringify(state.products.find(p=>p.id===id)));
-    draft.operationalPct=draft.operationalPct??''; draft.targetMarginPct=draft.targetMarginPct??''; draft.ingredients=draft.ingredients||[]; draft.components=draft.components||[]; }
+    if(draft.operationalRp==null){ draft.operationalRp = draft.operationalPct? Math.round((parseFloat(draft.sellingPrice)||0)*parseFloat(draft.operationalPct)/100):''; } draft.ingredients=draft.ingredients||[]; draft.components=draft.components||[]; }
   else{
     let cat = forceCat || (r.view==='category'? r.cat : 'minuman');
     let sub = (r.view==='category'&&r.sub)? r.sub : (CATS[cat].subs? Object.keys(CATS[cat].subs)[0]:null);
-    draft={ id:uid(), name:'', emoji: cat==='bundling'?'📦':'☕', category:cat, sub, sellingPrice:'', operationalPct:20, targetMarginPct:30, ingredients:[{matId:'',qty:''}], components:[] };
+    draft={ id:uid(), name:'', emoji: cat==='bundling'?'📦':'☕', category:cat, sub, sellingPrice:'', operationalRp:'', ingredients:[{matId:'',qty:''}], components:[] };
   }
   renderEditor(!id);
 }
@@ -695,12 +722,10 @@ function renderEditor(isNew){
       ${ingSection}
       <div class="ing-head"><h3>💰 Struktur Harga & Margin</h3></div>
       <div class="row-2">
-        <div class="field"><label>Harga Jual</label><input id="f-sell" type="number" inputmode="numeric" value="${draft.sellingPrice||''}" placeholder="cth. 22000"/></div>
-        <div class="field"><label>Operasional %</label><input id="f-op" type="number" inputmode="decimal" value="${draft.operationalPct||''}" placeholder="cth. 20"/></div>
+        <div class="field"><label>Harga Jual (Rp)</label><input id="f-sell" type="number" inputmode="numeric" value="${draft.sellingPrice||''}" placeholder="cth. 22000"/></div>
+        <div class="field"><label>Operasional (Rp)</label><input id="f-op" type="number" inputmode="numeric" value="${draft.operationalRp||''}" placeholder="cth. 3000"/></div>
       </div>
-      <div class="field"><label>Target Margin % (untuk saran harga)</label><input id="f-tm" type="number" inputmode="decimal" value="${draft.targetMarginPct||''}" placeholder="cth. 30"/></div>
       <div class="preview" id="preview"></div>
-      <div id="suggest"></div>
     </div>
     <div class="modal-foot">
       ${isNew?'':'<button class="btn danger" id="m-delete">Hapus</button>'}
@@ -756,7 +781,7 @@ function bundleSection(){
 }
 function readDraftFromForm(){
   draft.name=val('f-name'); draft.emoji=val('f-emoji'); draft.sellingPrice=val('f-sell');
-  draft.operationalPct=val('f-op'); draft.targetMarginPct=val('f-tm');
+  draft.operationalRp=val('f-op');
   if(document.getElementById('f-cat')) draft.category=val('f-cat');
   if(document.getElementById('f-sub')) draft.sub=val('f-sub');
 }
@@ -769,20 +794,17 @@ function collectComponents(){
   document.querySelectorAll('#comp-list .ing').forEach(row=>{ const i=+row.dataset.comp; draft.components[i]={ id:row.querySelector('.comp-sel').value, qty:row.querySelector('.comp-qty').value }; });
 }
 function updatePreview(){
-  const hpp=productHPP(draft), s=parseFloat(draft.sellingPrice)||0, op=parseFloat(draft.operationalPct)||0, tm=parseFloat(draft.targetMarginPct)||0;
-  const oRp=s*op/100, mRp=s-hpp-oRp, fcP=s>0?hpp/s*100:0, mP=s>0?mRp/s*100:0;
+  const hpp=productHPP(draft), s=parseFloat(draft.sellingPrice)||0, oRp=parseFloat(draft.operationalRp)||0;
+  const mRp=s-hpp-oRp, fcP=s>0?hpp/s*100:0, mP=s>0?mRp/s*100:0;
   const pv=document.getElementById('preview'); if(!pv) return;
+  const h=marginHealth(mP,s);
   pv.innerHTML=`
-    ${s>0?`<div class="pv-row"><span class="pl">Food cost (HPP)</span><span class="pv">${rp(hpp)} · <span style="color:${fcP>45?'#e79b7f':fcP<=35?'#9fd7b8':'#F0E9E1'}">${fcP.toFixed(1)}%</span></span></div>
-    <div class="pv-row"><span class="pl">Biaya operasional</span><span class="pv">${rp(oRp)} · ${op.toFixed(0)}%</span></div>
-    <div class="pv-row"><span class="pl">Margin (laba bersih)</span><span class="pv" style="color:${mP>=35?'#9fd7b8':mP<0?'#e79b7f':'#F0E9E1'}">${rp(mRp)} · ${mP.toFixed(1)}%</span></div>`:''}
-    <div class="pv-row pv-main"><span class="pl">Total HPP</span><span class="pv">${rp(hpp)}</span></div>`;
+    <div class="pv-row"><span class="pl">Food cost (HPP)</span><span class="pv">${rp(hpp)}${s>0?` · <span style="color:${fcP>45?'#e79b7f':fcP<=35?'#9fd7b8':'#F0E9E1'}">${fcP.toFixed(1)}%</span>`:''}</span></div>
+    <div class="pv-row"><span class="pl">Biaya operasional</span><span class="pv">${rp(oRp)}</span></div>
+    ${s>0?`<div class="pv-row"><span class="pl">Harga jual</span><span class="pv">${rp(s)}</span></div>`:''}
+    <div class="pv-row pv-main"><span class="pl">Margin (laba)</span><span class="pv" style="color:${mP>=30?'#9fd7b8':mP<15?'#e79b7f':'#F0E9E1'}">${rp(mRp)}${s>0?` · ${mP.toFixed(1)}%`:''}</span></div>
+    ${s>0?`<div class="pv-health"><span class="pl">Status margin</span><span class="health-badge ${h.cls}">${h.emo} ${h.t}</span></div>`:''}`;
   document.querySelectorAll('[data-cost]').forEach(el=>{ const i=+el.dataset.cost; if(draft.ingredients[i]) el.textContent=rp(ingCost(draft.ingredients[i])); });
-  const sg=document.getElementById('suggest'); if(sg){ const denom=1-op/100-tm/100;
-    if(hpp>0 && denom>0.001 && tm>0){ const sp=Math.round(hpp/denom/500)*500;
-      sg.innerHTML=`<div class="suggest">💡 <div>Dengan operasional <b>${op.toFixed(0)}%</b> & target margin <b>${tm.toFixed(0)}%</b>, harga jual saran: <b>${rp(sp)}</b></div><button class="btn apply" id="applySugg" data-sp="${sp}">Pakai</button></div>`;
-      const ap=document.getElementById('applySugg'); if(ap) ap.onclick=()=>{ draft.sellingPrice=ap.dataset.sp; document.getElementById('f-sell').value=ap.dataset.sp; updatePreview(); };
-    } else sg.innerHTML=''; }
 }
 function bindEditor(){
   document.getElementById('m-close').onclick=closeModal;
@@ -791,7 +813,7 @@ function bindEditor(){
   document.getElementById('m-save').onclick=saveDraft;
   document.getElementById('f-cat').onchange=()=>{ readDraftFromForm(); const subs=CATS[draft.category].subs; draft.sub=subs?Object.keys(subs)[0]:null; if(draft.category==='bundling'){ draft.components=draft.components||[]; } else { draft.ingredients=draft.ingredients&&draft.ingredients.length?draft.ingredients:[{matId:'',qty:''}]; } renderEditor(false); };
   const subEl=document.getElementById('f-sub'); if(subEl) subEl.onchange=()=>{ draft.sub=subEl.value; };
-  ['f-name','f-emoji','f-sell','f-op','f-tm'].forEach(id=>{ const e=document.getElementById(id); if(e) e.oninput=()=>{ readDraftFromForm(); updatePreview(); }; });
+  ['f-name','f-emoji','f-sell','f-op'].forEach(id=>{ const e=document.getElementById(id); if(e) e.oninput=()=>{ readDraftFromForm(); updatePreview(); }; });
   const addIng=document.getElementById('add-ing'); if(addIng) addIng.onclick=()=>{ collectIngredients(); draft.ingredients.push({matId:'',qty:''}); refreshIngList(); };
   bindIngInputs();
   const addComp=document.getElementById('add-comp'); if(addComp) addComp.onclick=()=>{ collectComponents(); const first=state.products.find(p=>p.category!=='bundling'); draft.components.push({id:first?first.id:'',qty:1}); renderEditor(false); };
@@ -968,7 +990,7 @@ function seed(){
   ];
   state.materials=mats;
   const byName=n=>{ const m=mats.find(x=>x.name===n); return m?m.id:''; };
-  const P=(name,emoji,cat,sub,sellp,op,tm,ings)=>({id:uid(),name,emoji,category:cat,sub,sellingPrice:sellp,operationalPct:op,targetMarginPct:tm,ingredients:ings.map(a=>({matId:byName(a[0]),qty:a[1]})),components:[]});
+  const P=(name,emoji,cat,sub,sellp,op,tm,ings)=>({id:uid(),name,emoji,category:cat,sub,sellingPrice:sellp,operationalRp:Math.round(sellp*op/100/100)*100,ingredients:ings.map(a=>({matId:byName(a[0]),qty:a[1]})),components:[]});
   state.products=[
     P('Es Kopi Susu Gula Aren','☕','minuman','coffee',22000,20,30,[['Biji Kopi Arabika',18],['Susu UHT',150],['Gula Aren Cair',30],['Es Batu',120],['Cup + Tutup',1]]),
     P('Americano','☕','minuman','coffee',18000,20,35,[['Biji Kopi Arabika',18],['Air Mineral',150],['Es Batu',100],['Cup + Tutup',1]]),
@@ -984,16 +1006,28 @@ function seed(){
   ];
   const kopi=state.products.find(p=>p.name.includes('Es Kopi Susu'));
   const crois=state.products.find(p=>p.name.includes('Croissant'));
-  state.products.push({id:uid(),name:'Combo Ngopi Santai',emoji:'📦',category:'bundling',sub:null,sellingPrice:34000,operationalPct:15,targetMarginPct:30,ingredients:[],components:[{id:kopi.id,qty:1},{id:crois.id,qty:1}]});
+  state.products.push({id:uid(),name:'Combo Ngopi Santai',emoji:'📦',category:'bundling',sub:null,sellingPrice:34000,operationalRp:5100,ingredients:[],components:[{id:kopi.id,qty:1},{id:crois.id,qty:1}]});
+}
+
+/* ---------- migrasi data lokal -> cloud saat pertama connect ---------- */
+async function loadLocalRaw(){
+  try{ if(hasWS){ const r=await window.storage.get(KEY); if(r&&r.value) return parsePayload(r.value); } }catch(e){}
+  try{ const ls=localStorage.getItem(KEY); if(ls) return parsePayload(ls); }catch(e){}
+  return null;
 }
 
 /* ---------- boot ---------- */
 (async function init(){
-  initCloud(); detectStore();
-  const data=await loadData();
+  await detectStore();
+  let data=await loadData();
+  let needSave=false;
+  // Kalau server masih kosong tapi ada data lokal, bawa data lokal ke server (bukan reset ke contoh)
+  if((!data || !data.products) && storeMode==='netlify'){ const local=await loadLocalRaw(); if(local && local.products){ data=local; needSave=true; } }
   if(data && data.products){ state.products=data.products; state.materials=data.materials||[]; }
-  else{ seed(); await saveData(); }
-  setStoreStatus(); render(); subscribeCloud();
+  else{ seed(); needSave=true; }
+  state.products.forEach(p=>{ if(p.operationalRp==null && p.operationalPct!=null){ p.operationalRp=Math.round((parseFloat(p.sellingPrice)||0)*parseFloat(p.operationalPct)/100); delete p.operationalPct; delete p.targetMarginPct; needSave=true; } });
+  if(needSave) await saveData();
+  setStoreStatus(); render(); subscribeSync();
 })();
 
 </script>
