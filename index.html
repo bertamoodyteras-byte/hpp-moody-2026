@@ -409,7 +409,7 @@ async function loadData(){
 }
 async function saveData(){
   const payload=makePayload();
-  if(storeMode==='netlify'){ try{ await apiPost(payload); lastPayload=payload; return; }catch(e){ /* server gagal: simpan lokal sbg cadangan */ } }
+  if(storeMode==='netlify'){ try{ await apiPost(payload); lastPayload=payload; return; }catch(e){ try{ localStorage.setItem(KEY,payload); }catch(e2){} return; } }
   if(storeMode==='ws'){ try{ await window.storage.set(KEY,payload); lastPayload=payload; return; }catch(e){ storeMode='local'; } }
   try{ localStorage.setItem(KEY,payload); return; }catch(e){ storeMode='mem'; }
   mem=payload;
@@ -954,59 +954,11 @@ document.getElementById('primaryAdd').onclick=()=>{ const r=state.route;
   else openEditor(null, r.view==='category'?r.cat:'minuman'); };
 document.getElementById('searchInput').addEventListener('input',e=>{ state.search=e.target.value; renderContent(); });
 
-/* ---------- seed ---------- */
+/* ---------- seed ----------
+   Sengaja dikosongkan: data awal dimulai kosong, diisi manual oleh user. */
 function seed(){
-  const now=new Date();
-  function months(base,trend){ const arr=[]; for(let k=5;k>=0;k--){ const d=new Date(now.getFullYear(),now.getMonth()-k,1); const ym=d.toISOString().slice(0,7); const noise=1+Math.sin(k*1.3)*0.015; const price=Math.round(base*(1+trend*(5-k)/5)*noise/100)*100; arr.push({month:ym,price}); } return arr; }
-  const M=(name,emoji,unit,packSize,base,trend)=>({id:uid(),name,emoji,unit,packSize,prices:months(base,trend)});
-  const mats=[
-    M('Biji Kopi Arabika','☕','g',1000,120000,0.10),
-    M('Susu UHT','🥛','ml',1000,18000,0.06),
-    M('Gula Aren Cair','🍯','ml',1000,25000,0.09),
-    M('Gula Cair','🧴','ml',1000,20000,0.05),
-    M('Es Batu','🧊','g',5000,6000,0.02),
-    M('Cup + Tutup','🥤','pcs',50,22500,0.05),
-    M('Air Mineral','💧','ml',1500,6000,0.02),
-    M('Bubuk Cokelat','🍫','g',1000,65000,0.07),
-    M('Bubuk Matcha','🍵','g',1000,180000,0.15),
-    M('Teh Celup','🍃','pcs',25,12000,0.04),
-    M('Sirup Lemon','🍋','ml',1000,28000,0.06),
-    M('Bubuk Thai Tea','🧡','g',1000,55000,0.08),
-    M('Susu Kental Manis','🥫','g',370,13000,0.05),
-    M('Kentang Beku','🥔','g',1000,35000,-0.04),
-    M('Minyak Goreng','🛢️','ml',1000,20000,0.03),
-    M('Bumbu Tabur','🧂','g',500,30000,0.04),
-    M('Kemasan Makanan','📦','pcs',50,75000,0.05),
-    M('Croissant Frozen','🥐','pcs',20,140000,0.06),
-    M('Butter','🧈','g',500,45000,0.07),
-    M('Beras','🌾','g',1000,13000,0.03),
-    M('Ayam Fillet','🍗','g',1000,45000,0.05),
-    M('Tepung Bumbu','🌽','g',1000,15000,0.04),
-    M('Sambal & Bumbu','🌶️','g',1000,20000,0.03),
-    M('Pasta Kering','🍝','g',500,22000,0.05),
-    M('Minyak Zaitun','🫒','ml',500,60000,0.06),
-    M('Bawang Putih','🧄','g',1000,35000,0.04),
-    M('Keju Parut','🧀','g',500,40000,0.05),
-  ];
-  state.materials=mats;
-  const byName=n=>{ const m=mats.find(x=>x.name===n); return m?m.id:''; };
-  const P=(name,emoji,cat,sub,sellp,op,tm,ings)=>({id:uid(),name,emoji,category:cat,sub,sellingPrice:sellp,operationalRp:Math.round(sellp*op/100/100)*100,ingredients:ings.map(a=>({matId:byName(a[0]),qty:a[1]})),components:[]});
-  state.products=[
-    P('Es Kopi Susu Gula Aren','☕','minuman','coffee',22000,20,30,[['Biji Kopi Arabika',18],['Susu UHT',150],['Gula Aren Cair',30],['Es Batu',120],['Cup + Tutup',1]]),
-    P('Americano','☕','minuman','coffee',18000,20,35,[['Biji Kopi Arabika',18],['Air Mineral',150],['Es Batu',100],['Cup + Tutup',1]]),
-    P('Cappuccino','☕','minuman','coffee',24000,20,30,[['Biji Kopi Arabika',18],['Susu UHT',150],['Cup + Tutup',1]]),
-    P('Chocolate','🍫','minuman','noncoffee',23000,20,30,[['Bubuk Cokelat',30],['Susu UHT',180],['Gula Cair',20],['Es Batu',120],['Cup + Tutup',1]]),
-    P('Matcha Latte','🍵','minuman','noncoffee',26000,20,30,[['Bubuk Matcha',8],['Susu UHT',180],['Gula Cair',15],['Es Batu',120],['Cup + Tutup',1]]),
-    P('Lemon Tea','🍋','minuman','tea',15000,20,35,[['Teh Celup',1],['Sirup Lemon',30],['Gula Cair',15],['Es Batu',120],['Cup + Tutup',1]]),
-    P('Thai Tea','🧡','minuman','tea',20000,20,30,[['Bubuk Thai Tea',20],['Susu Kental Manis',30],['Gula Cair',15],['Es Batu',120],['Cup + Tutup',1]]),
-    P('French Fries','🍟','makanan','snack',18000,22,30,[['Kentang Beku',120],['Minyak Goreng',30],['Bumbu Tabur',8],['Kemasan Makanan',1]]),
-    P('Butter Croissant','🥐','makanan','snack',16000,22,30,[['Croissant Frozen',1],['Butter',10],['Kemasan Makanan',1]]),
-    P('Nasi Ayam Geprek','🍛','makanan','meals',25000,22,25,[['Beras',150],['Ayam Fillet',120],['Tepung Bumbu',50],['Minyak Goreng',40],['Sambal & Bumbu',30],['Kemasan Makanan',1]]),
-    P('Spaghetti Aglio','🍝','makanan','meals',28000,22,25,[['Pasta Kering',90],['Minyak Zaitun',20],['Bawang Putih',15],['Sambal & Bumbu',10],['Keju Parut',15],['Kemasan Makanan',1]]),
-  ];
-  const kopi=state.products.find(p=>p.name.includes('Es Kopi Susu'));
-  const crois=state.products.find(p=>p.name.includes('Croissant'));
-  state.products.push({id:uid(),name:'Combo Ngopi Santai',emoji:'📦',category:'bundling',sub:null,sellingPrice:34000,operationalRp:5100,ingredients:[],components:[{id:kopi.id,qty:1},{id:crois.id,qty:1}]});
+  state.materials=[];
+  state.products=[];
 }
 
 /* ---------- migrasi data lokal -> cloud saat pertama connect ---------- */
