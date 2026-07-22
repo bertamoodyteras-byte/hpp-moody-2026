@@ -391,10 +391,11 @@ let state = { products:[], materials:[], route:{view:'overview'}, search:'', exp
 
 /* ---------- storage (Netlify server / device) ---------- */
 const KEY='hpp:moody:v2';
+const SEED_VERSION='moody-import-2025-07-harga';
 let mem=null, storeMode='local', lastPayload=null, bootData=null;
 const hasWS = (typeof window!=='undefined' && !!window.storage);
 function parsePayload(p){ try{ return JSON.parse(p); }catch(e){ return null; } }
-function makePayload(){ return JSON.stringify({products:state.products,materials:state.materials,updatedAt:Date.now()}); }
+function makePayload(){ return JSON.stringify({products:state.products,materials:state.materials,seedVersion:SEED_VERSION,updatedAt:Date.now()}); }
 async function apiGet(){ const res=await fetch(SYNC_API,{cache:'no-store'}); if(!res.ok) throw new Error('http '+res.status); return await res.text(); }
 async function apiPost(payload){ const res=await fetch(SYNC_API,{method:'POST',headers:{'content-type':'application/json'},body:payload}); if(!res.ok) throw new Error('http '+res.status); }
 async function detectStore(){
@@ -409,7 +410,7 @@ async function loadData(){
 }
 async function saveData(){
   const payload=makePayload();
-  if(storeMode==='netlify'){ try{ await apiPost(payload); lastPayload=payload; return; }catch(e){ try{ localStorage.setItem(KEY,payload); }catch(e2){} return; } }
+  if(storeMode==='netlify'){ try{ await apiPost(payload); lastPayload=payload; return; }catch(e){ /* server gagal: simpan lokal sbg cadangan */ } }
   if(storeMode==='ws'){ try{ await window.storage.set(KEY,payload); lastPayload=payload; return; }catch(e){ storeMode='local'; } }
   try{ localStorage.setItem(KEY,payload); return; }catch(e){ storeMode='mem'; }
   mem=payload;
@@ -954,11 +955,141 @@ document.getElementById('primaryAdd').onclick=()=>{ const r=state.route;
   else openEditor(null, r.view==='category'?r.cat:'minuman'); };
 document.getElementById('searchInput').addEventListener('input',e=>{ state.search=e.target.value; renderContent(); });
 
-/* ---------- seed ----------
-   Sengaja dikosongkan: data awal dimulai kosong, diisi manual oleh user. */
+/* ---------- seed ---------- */
 function seed(){
-  state.materials=[];
-  state.products=[];
+  const CM="2026-07";
+  const M=(name,emoji,unit,packSize,price)=>({id:uid(),name,emoji,unit,packSize,prices:[{month:CM,price}]});
+  const mats=[
+    M("Air","💧","ml",19000,10000),
+    M("Air Dingin","💧","ml",18000,10000),
+    M("Arabica Beans","☕","g",1000,230000),
+    M("Baso","🍢","pcs",20,18000),
+    M("Beans","☕","g",200,110000),
+    M("Blackcurrent Syrup","🧺","ml",650,50000),
+    M("Buah Lychee","🍒","pcs",12,35000),
+    M("Bubuk Kari","🍛","g",50,9500),
+    M("Bumbu","🧂","pcs",20,10000),
+    M("Bumbu Halus","🧂","pcs",10,10000),
+    M("Bumbu Penyedap","🧂","pcs",25,8000),
+    M("Butterscotch Syrup","🧈","ml",750,130000),
+    M("Cabai","🌶️","pcs",25,5000),
+    M("Caramel Crumble","🍮","g",250,25000),
+    M("Cheese Foam","🧀","pcs",6,9950),
+    M("Chili Oil & Daun Bawang","🌶️","pcs",10,20000),
+    M("Chocolate Powder","🍫","g",1000,130000),
+    M("Cireng Rujak","🍘","pcs",20,17000),
+    M("Creamer","🥛","ml",1500,40000),
+    M("Cup Dingin","🥤","pcs",1,1500),
+    M("Cup Panas","🥤","pcs",1,1000),
+    M("Daun Jeruk","🍊","pcs",20,2000),
+    M("Dimsum","🥟","pcs",25,60000),
+    M("Dried Lemon","🍋","pcs",32,15000),
+    M("Es Batu","🧊","g",18000,23000),
+    M("French Fries","🍟","g",2500,75000),
+    M("French Fries (Shoestring)","🍟","g",2500,75000),
+    M("Fresh Milk","🥛","ml",1000,25000),
+    M("Indomie Kari","🍛","pcs",1,3000),
+    M("Jungle Juice Orange","🍊","ml",1000,38000),
+    M("Katsu","🍗","pcs",12,70000),
+    M("Kecap","🧺","pcs",25,8000),
+    M("Kerupuk","🧺","pcs",10,5000),
+    M("Leci Kaleng","🍒","pcs",12,35000),
+    M("Lemon","🍋","ml",500,30000),
+    M("Lemon Konsentrat","🍋","ml",500,25000),
+    M("Lychee Syrup","🍒","ml",600,50000),
+    M("Madu","🍯","ml",1000,75000),
+    M("Mojito Syrup","🧺","ml",650,50000),
+    M("Nasi","🍚","g",800,14000),
+    M("Nipis Madu","🍯","ml",330,6000),
+    M("Paper Filter","🧺","pcs",100,45000),
+    M("Peach Syrup","🍑","ml",600,50000),
+    M("Piscok","🍌","pcs",10,17000),
+    M("Red Velvet Powder","❤️","g",1000,130000),
+    M("Regal","🍪","pcs",50,40000),
+    M("Rum Syrup","🧺","ml",750,88000),
+    M("Salted Caramel Syrup","🍮","ml",750,88000),
+    M("Sambal Matah","🌶️","pcs",10,12000),
+    M("Saus","🥫","pcs",10,5000),
+    M("Saus Mayo","🥫","pcs",10,10000),
+    M("Scramble Egg","🧺","pcs",1,3000),
+    M("Sea Salt Cream","🧂","pcs",6,5783.33),
+    M("Selai Coklat","🍫","g",1000,55000),
+    M("Simple Syrup","🍯","ml",5000,100000),
+    M("Sirup Strawberry","🥤","ml",600,50000),
+    M("Sosis","🧺","pcs",30,40000),
+    M("Strawberry Jam","🥤","g",1000,65000),
+    M("Strawberry Syrup","🥤","ml",600,50000),
+    M("Susu Evaporasi","🥛","ml",330,16000),
+    M("Susu Fresh Milk","🥛","ml",940,25000),
+    M("Susu UHT","🥛","ml",1000,23000),
+    M("Tahu Baso","🍥","pcs",10,25000),
+    M("Takeaway","🧺","pcs",100,60000),
+    M("Teh","🍵","pcs",6,1356),
+    M("Timun","🥒","pcs",10,5000),
+    M("Tiramisu Syrup","☕","ml",750,88000),
+    M("Vanilla/Simple Syrup","🍯","ml",650,88000),
+    M("White Foam","🧺","pcs",6,5150),
+    M("Wings","🍗","pcs",50,22000),
+    M("Wonton","🥟","pcs",25,30000),
+    M("Yakult","🥤","pcs",5,15000),
+    M("Yuzu Syrup","🍋","ml",650,88000),
+  ];
+  state.materials=mats;
+  const byName=n=>{const m=mats.find(x=>x.name===n);return m?m.id:'';};
+  const P=(name,emoji,cat,sub,sellp,op,ings)=>({id:uid(),name,emoji,category:cat,sub,sellingPrice:sellp,operationalRp:op,ingredients:ings.map(a=>({matId:byName(a[0]),qty:a[1]})),components:[]});
+  state.products=[
+    P("Americano","☕","minuman","coffee",23000,589,[["Arabica Beans",18],["Air",120],["Es Batu",150],["Cup Dingin",1]]),
+    P("Americano Hot","☕","minuman","coffee",22000,522,[["Arabica Beans",18],["Air",150],["Cup Panas",1]]),
+    P("Perfect Storm","⛈️","minuman","coffee",28000,968,[["Arabica Beans",10],["Madu",15],["Jungle Juice Orange",60],["Nipis Madu",100],["Dried Lemon",1],["Es Batu",150],["Cup Dingin",1]]),
+    P("Moody Lifter","🏋️","minuman","coffee",25000,838,[["Arabica Beans",10],["Simple Syrup",13],["Creamer",40],["Susu Evaporasi",30],["Susu UHT",70],["Es Batu",150],["Cup Dingin",1]]),
+    P("Latte","☕","minuman","coffee",26000,805,[["Arabica Beans",10],["Vanilla/Simple Syrup",13],["Susu UHT",100],["Es Batu",150],["Cup Dingin",1]]),
+    P("Latte/ Cappucino Hot","☕","minuman","coffee",25000,864,[["Arabica Beans",10],["Vanilla/Simple Syrup",8],["Susu Fresh Milk",160],["Cup Panas",1]]),
+    P("Sunset Yuzu","🌅","minuman","coffee",28000,820,[["Arabica Beans",10],["Peach Syrup",10],["Yuzu Syrup",8],["Nipis Madu",100],["Dried Lemon",1],["Es Batu",150],["Cup Dingin",1]]),
+    P("V60","☕","minuman","coffee",'',879,[["Beans",15],["Paper Filter",1],["Air",180]]),
+    P("Japanese","☕","minuman","coffee",'',893,[["Beans",15],["Paper Filter",1],["Air Dingin",180],["Es Batu",100]]),
+    P("Kopi Keju","☕","minuman","coffee",27000,834,[["Arabica Beans",10],["Simple Syrup",12],["Creamer",40],["Susu UHT",60],["Es Batu",150],["Cup Dingin",1],["Cheese Foam",1]]),
+    P("Kopi Susu Rum","☕","minuman","coffee",27000,818,[["Arabica Beans",10],["Rum Syrup",10],["Lychee Syrup",4],["Creamer",40],["Susu UHT",70],["Es Batu",150],["Cup Dingin",1]]),
+    P("Berry Honey","🫐","minuman","coffee",28000,677,[["Arabica Beans",10],["Blackcurrent Syrup",8],["Strawberry Syrup",4],["Madu",5],["Mojito Syrup",5],["Lemon",10],["Es Batu",150],["Cup Dingin",1],["Dried Lemon",1]]),
+    P("Butterscotch Sea Salt","🧈","minuman","coffee",28000,1044,[["Arabica Beans",10],["Butterscotch Syrup",12],["Creamer",40],["Susu UHT",80],["Es Batu",150],["Cup Dingin",1],["Sea Salt Cream",1],["Caramel Crumble",5]]),
+    P("Tiramisu Cloud","☕","minuman","coffee",27000,864,[["Arabica Beans",10],["Tiramisu Syrup",12],["Creamer",40],["Susu UHT",60],["Es Batu",100],["Cup Dingin",1],["White Foam",1]]),
+    P("Caramela","🍮","minuman","coffee",28000,916,[["Arabica Beans",10],["Salted Caramel Syrup",12],["Creamer",40],["Susu UHT",80],["White Foam",1],["Es Batu",150],["Cup Dingin",1]]),
+    P("Magic Hot","✨","minuman","coffee",31000,983,[["Arabica Beans",18],["Fresh Milk",160],["Es Batu",150],["Cup Dingin",1]]),
+    P("Magic Ice","✨","minuman","coffee",32000,996,[["Arabica Beans",18],["Creamer",40],["Susu Evaporasi",30],["Susu UHT",70],["Es Batu",150],["Cup Dingin",1]]),
+    P("Tiramisu Regal","☕","minuman","noncoffee",27000,841,[["Tiramisu Syrup",12],["Susu UHT",80],["Creamer",40],["Regal",3],["Es Batu",150],["Cup Dingin",1]]),
+    P("Strawberry Milk","🍓","minuman","noncoffee",26000,822,[["Strawberry Jam",30],["Susu UHT",80],["Creamer",40],["Es Batu",150],["Cup Dingin",1],["Sirup Strawberry",20]]),
+    P("Peach Yakult","🍑","minuman","noncoffee",27000,1016,[["Yakult",1],["Peach Syrup",25],["Es Batu",150],["Cup Dingin",1],["Dried Lemon",1],["Buah Lychee",1]]),
+    P("Lychee Yakult","🍒","minuman","noncoffee",27000,1016,[["Yakult",1],["Lychee Syrup",25],["Es Batu",150],["Cup Dingin",1],["Dried Lemon",1],["Buah Lychee",1]]),
+    P("Choco Cheese","🍫","minuman","noncoffee",27000,906,[["Chocolate Powder",20],["Simple Syrup",10],["Creamer",40],["Susu UHT",80],["Es Batu",150],["Cup Dingin",1],["Cheese Foam",1]]),
+    P("Chocolate","🍫","minuman","noncoffee",26000,740,[["Chocolate Powder",20],["Simple Syrup",10],["Creamer",40],["Susu UHT",80],["Es Batu",150],["Cup Dingin",1]]),
+    P("Chocolate Hot","🍫","minuman","noncoffee",25000,680,[["Chocolate Powder",20],["Simple Syrup",10],["Fresh Milk",160]]),
+    P("Choco Berry","🍫","minuman","noncoffee",28000,1016,[["Chocolate Powder",20],["Strawberry Syrup",20],["Creamer",40],["Susu UHT",80],["Es Batu",150],["Cup Dingin",1],["Strawberry Jam",20]]),
+    P("Red Velvet","❤️","minuman","noncoffee",26000,736,[["Red Velvet Powder",20],["Simple Syrup",10],["Creamer",40],["Susu UHT",80],["Es Batu",120],["Cup Dingin",1]]),
+    P("Red Velvet Hot","❤️","minuman","noncoffee",25000,680,[["Red Velvet Powder",20],["Simple Syrup",10],["Fresh Milk",160]]),
+    P("Red Velvet Cheese","❤️","minuman","noncoffee",27000,902,[["Red Velvet Powder",20],["Simple Syrup",10],["Creamer",40],["Susu UHT",80],["Es Batu",120],["Cup Dingin",1],["Cheese Foam",1]]),
+    P("Green Tea","🍵","minuman","noncoffee",'',740,[["Chocolate Powder",20],["Simple Syrup",10],["Creamer",40],["Susu UHT",80],["Es Batu",150],["Cup Dingin",1]]),
+    P("Green Tea Hot","🍵","minuman","noncoffee",'',680,[["Chocolate Powder",20],["Simple Syrup",10],["Fresh Milk",160]]),
+    P("Tea","🍵","minuman","tea",15000,252,[["Teh",1],["Simple Syrup",30],["Es Batu",150],["Cup Dingin",1]]),
+    P("Tea Hot","🍵","minuman","tea",14000,73,[["Teh",1],["Simple Syrup",25]]),
+    P("Lychee Tea","🍒","minuman","tea",24000,646,[["Teh",1],["Lychee Syrup",20],["Es Batu",120],["Cup Dingin",1],["Leci Kaleng",1]]),
+    P("Lychee Tea","🍒","minuman","tea",24000,631,[["Teh",1],["Lychee Syrup",20],["Cup Dingin",1],["Leci Kaleng",1]]),
+    P("Lemon Tea","🍋","minuman","tea",21000,339,[["Teh",1],["Lemon Konsentrat",10],["Simple Syrup",25],["Es Batu",150],["Cup Dingin",1],["Dried Lemon",1]]),
+    P("Lemon Tea Hot","🍋","minuman","tea",20000,299,[["Teh",1],["Lemon Konsentrat",10],["Simple Syrup",15],["Cup Dingin",1],["Dried Lemon",1]]),
+    P("Peach Tea","🍑","minuman","tea",24000,650,[["Teh",1],["Peach Syrup",20],["Es Batu",150],["Cup Dingin",1],["Leci Kaleng",1]]),
+    P("Peach Tea Hot","🍑","minuman","tea",23000,631,[["Teh",1],["Peach Syrup",20],["Cup Dingin",1],["Leci Kaleng",1]]),
+    P("Strawberry Tea","🍓","minuman","tea",24000,650,[["Teh",1],["Strawberry Syrup",20],["Es Batu",150],["Cup Dingin",1],["Leci Kaleng",1]]),
+    P("French Fries","🍟","makanan","snack",23000,690,[["French Fries (Shoestring)",160],["Bumbu",1],["Saus Mayo",1],["Takeaway",1]]),
+    P("Sistagor","🥟","makanan","snack",28000,1090,[["French Fries",160],["Sosis",3],["Bumbu",1],["Saus Mayo",1],["Takeaway",1]]),
+    P("Dimsum","🥟","makanan","snack",25000,1070,[["Dimsum",4],["Saus",1],["Takeaway",1]]),
+    P("Dimsum Chili Oil","🥟","makanan","snack",'',1220,[["Dimsum",4],["Chili Oil & Daun Bawang",1],["Takeaway",1]]),
+    P("Wonton Chili Oil","🥟","makanan","snack",26000,1100,[["Wonton",7],["Chili Oil & Daun Bawang",1],["Takeaway",1]]),
+    P("Nasi Goreng Daun Jeruk","🍚","makanan","meals",27000,1100,[["Nasi",200],["Bumbu Halus",1],["Scramble Egg",1],["Baso",1],["Daun Jeruk",8],["Cabai",1],["Kerupuk",1],["Timun",1],["Takeaway",1]]),
+    P("Kari Magelangan","🍛","makanan","meals",26000,1164,[["Nasi",150],["Scramble Egg",1],["Indomie Kari",1],["Bubuk Kari",3],["Kecap",1],["Bumbu Penyedap",1],["Cabai",1],["Kerupuk",1],["Timun",1],["Takeaway",1]]),
+    P("Piscok","🍌","makanan","snack",25000,910,[["Piscok",5],["Takeaway",1]]),
+    P("Cireng Rujak","🍘","makanan","snack",23000,910,[["Cireng Rujak",10],["Takeaway",1]]),
+    P("Chicken Wings","🍗","makanan","snack",'',770,[["Wings",15],["Selai Coklat",20]]),
+    P("Nasi Katsu Sambal Matah","🍚","makanan","meals",28000,1163,[["Nasi",200],["Katsu",1],["Sambal Matah",1],["Timun",1],["Takeaway",1]]),
+    P("Tahu Baso","🍥","makanan","snack",25000,1050,[["Tahu Baso",4],["Saus",1]]),
+  ];
 }
 
 /* ---------- migrasi data lokal -> cloud saat pertama connect ---------- */
@@ -975,7 +1106,7 @@ async function loadLocalRaw(){
   let needSave=false;
   // Kalau server masih kosong tapi ada data lokal, bawa data lokal ke server (bukan reset ke contoh)
   if((!data || !data.products) && storeMode==='netlify'){ const local=await loadLocalRaw(); if(local && local.products){ data=local; needSave=true; } }
-  if(data && data.products){ state.products=data.products; state.materials=data.materials||[]; }
+  if(data && data.products && data.seedVersion===SEED_VERSION){ state.products=data.products; state.materials=data.materials||[]; }
   else{ seed(); needSave=true; }
   state.products.forEach(p=>{ if(p.operationalRp==null && p.operationalPct!=null){ p.operationalRp=Math.round((parseFloat(p.sellingPrice)||0)*parseFloat(p.operationalPct)/100); delete p.operationalPct; delete p.targetMarginPct; needSave=true; } });
   if(needSave) await saveData();
